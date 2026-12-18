@@ -6,7 +6,6 @@ import LCD_messages
 from time import sleep
 from configparser import ConfigParser, ExtendedInterpolation
 
-
 oracledb.init_oracle_client(lib_dir="/opt/oracle/instantclient_23_26")
 
 config = ConfigParser(interpolation=None)
@@ -63,7 +62,3 @@ class return_ODTS_view1:
 			
 		cursor.close()
 		connection.close()
-
-test = return_ODTS_view1()
-data = test.return_info(400777)
-print(data)
