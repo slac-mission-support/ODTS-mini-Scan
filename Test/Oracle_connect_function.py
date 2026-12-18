@@ -32,32 +32,34 @@ class Oracle_return_dosimeter:
 		config2.read(file_name_pw)
 		odts_password = config2.get('Password','ODTS_password')
 
-		connection = oracledb.connect (
-			user=odts_username,
-			#password is hard coded but should move to a network location and called from here.
-			password=odts_password,
-			dsn=odts_dsn)
-
-		if connection.is_healthy():
-				print("Connection on View 1 Function is Healthy")
-				cursor = connection.cursor()
-				result = cursor.callfunc('DOSE_TEST.UPDATE_RETURN_DT', str, [dosi_number, host_name])
-				connection.commit()	
-				if result == 'Error accoured: Dosimeter was already returned':
-					return('Already Returned')
-				elif result == 'Success: Dosimeter return date updated':
-					return('Successfully Returned')
-				else:
-					return('Invalid')
-					
-		else:
-			print("Unusable Connection.  Please check the database and network settings.")
-			mymessage.message8()
-			sleep(sleep_interval)
-			setup()
-			
-		cursor.close()
-		connection.close()
+		connection = None
+		cursor = None
+		try:
+			connection = oracledb.connect(
+				user=odts_username,
+				password=odts_password,
+				dsn=odts_dsn)
+			if not connection.is_healthy():
+				print("Unusable connection. Check the database and network settings.")
+				return None
+			cursor = connection.cursor()
+			result = cursor.callfunc('DOSE_TEST.UPDATE_RETURN_DT', str, [dosi_number, host_name])
+			connection.commit()
+			if result == 'Error accoured: Dosimeter was already returned':
+				return 'Already Returned'
+			if result == 'Success: Dosimeter return date updated':
+				return 'Successfully Returned'
+			return None
+		except Exception as error:
+			print("ODTS return update failed: {}".format(error))
+			if connection is not None:
+				connection.rollback()
+			return None
+		finally:
+			if cursor is not None:
+				cursor.close()
+			if connection is not None:
+				connection.close()
 
 #Error accoured: Dosimeter was already returned
 #Success: Dosimeter return date updated

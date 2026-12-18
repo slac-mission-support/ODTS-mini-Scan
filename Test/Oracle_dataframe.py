@@ -34,12 +34,12 @@ class return_dataframe_view1:
 				from pandas import DataFrame
 				#print("Connection is Healthy on View 1 (Unreturned Person ID)")
 				cursor = connection.cursor()
-				query = cursor.execute("select * from DOSE_TEST.DOSIMETER_unreturned_VW where person_id =" + str(person_id))
+				query = cursor.execute("select * from DOSE_TEST.DOSIMETER_unreturned_VW where person_id = :person_id", person_id=person_id)
 				row = cursor.fetchone()
 				if row is None:
 					return(row)
 				else:
-					query = cursor.execute("select * from DOSE_TEST.DOSIMETER_unreturned_VW where person_id =" + str(person_id))
+					query = cursor.execute("select * from DOSE_TEST.DOSIMETER_unreturned_VW where person_id = :person_id", person_id=person_id)
 					df = DataFrame(query)
 					df.columns = ['Dosi#', 'Quarter', 'SLAC ID', 'Name', 'Email', 'Sup SLAC ID', 'Sup Name', 'Sup Email', 'Return Date']
 					df = df.drop(['Sup Name', 'Sup Email', 'Sup SLAC ID'], axis=1)

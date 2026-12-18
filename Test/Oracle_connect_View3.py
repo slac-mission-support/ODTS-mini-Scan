@@ -46,19 +46,17 @@ class return_ODTS_view3:
 				from pandas import DataFrame
 				#print("Connection is Healthy on View 3 (issued with dosimeter #)")
 				cursor = connection.cursor()
-				query = cursor.execute("select * from DOSE_TEST.DOSIMETER_issued_VW where dosimeter = '" + dosimeter_id + "'")
+				query = cursor.execute("select * from DOSE_TEST.DOSIMETER_issued_VW where dosimeter = :dosimeter_id", dosimeter_id=dosimeter_id)
 
-				for row in query:
-					numrows = str(query.rowcount)
-					if numrows == '0':
-						return("None")
-					else: 
-						return(row[3], str(row[8])[0:10], row[2], row[4], row[7], row[0])
-						#[0] = full name
-						#[1] = return date
-						#[2] = slac ID
-						#[3] = email
-						#[4] = supervisor email
+				row = cursor.fetchone()
+				if row is None:
+					return None
+				return(row[3], str(row[8])[0:10], row[2], row[4], row[7], row[0])
+				#[0] = full name
+				#[1] = return date
+				#[2] = slac ID
+				#[3] = email
+				#[4] = supervisor email
 		else:
 			print("Unusable Connection.  Please check the database and network settings.")
 			return

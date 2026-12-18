@@ -127,39 +127,47 @@ def return_dosimeter():
 	if function_result == 'Already Returned':
 		mymessage.message6b(return_date)
 		sleep(int(sleep_interval))
-	else:
+		return True
+	elif function_result == 'Successfully Returned':
 		mymessage.message6b(str(datetime.datetime.now())[0:10])
 		sleep(int(sleep_interval))
-		mymessage.message9() #send email confirmation
+		return True
+	else:
+		mymessage.message8()
+		sleep(int(sleep_interval))
+		return False
 
 	
 def write_to_sqlite():
 	if str(return_date) == 'None':
-		returndate = datetime.datetime.now() #new return date for today
+		returndate = datetime.datetime.now()
 		return_type = 'RETURN'
 	elif slac_id == 'N/A':
-		returndate =datetime.datetime.now()
+		returndate = datetime.datetime.now()
 		return_type = 'UNUSED'
 	else:
-		returndate = return_date  #what was queried from above, which does not store time component of the transaction
+		returndate = return_date
 		return_type = 'REPEAT'
-	sqlite.update_sqlite(reader_number, return_type, slac_id, captured_barcode, person_name, returndate)
+	return sqlite.update_sqlite(reader_number, return_type, slac_id, captured_barcode, person_name, returndate)
 
 while program_status:
 	network = myping.check_ping()
-	if network =='Network Active':
-			setup()
-			return_user()
-			return_dosimeter()
-			write_to_sqlite()
-			if not return_date or return_date == 'None': 
-				mysmtp()
-			else:  #don't send an email if this is a repeat scan.
-				shutdown()
+	if network == 'Network Active':
+		setup()
+		return_user()
+		if return_dosimeter():
+			if not write_to_sqlite():
+				mymessage.message8()
+				sleep(int(sleep_interval))
+			elif not return_date or return_date == 'None':
+				if mysmtp():
+					mymessage.message9()
+				else:
+					mymessage.message8()
+					sleep(int(sleep_interval))
+		else:
+			shutdown()
 	else:
 		myled.red(2)
 		mymessage.message8()
 		sleep(int(sleep_interval))
-
-
-

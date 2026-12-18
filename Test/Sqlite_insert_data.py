@@ -12,6 +12,7 @@ class sqlite:
         os.chdir(local_repo_path)
         
         def update_sqlite(host, type, person_ID, dosi_ID, name, datetime):
+            sqliteConnection = None
             try:
                 config = configparser.ConfigParser()
                 file_name = os.path.dirname(__file__) + '/config.ini'
@@ -33,10 +34,12 @@ class sqlite:
                 cursor.close()
 
             except sqlite3.Error as error:
-                return
-                #print("Failed to insert Python variable into sqlite table", error)
+                print("Failed to insert transaction into SQLite: {}".format(error))
+                return False
+            else:
+                return True
             finally:
-                if sqliteConnection:
+                if sqliteConnection is not None:
                     sqliteConnection.close()
                     #print("The SQLite connection is closed")
 
