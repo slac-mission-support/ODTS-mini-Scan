@@ -109,7 +109,8 @@ def send_email():
                 #df2_html = ''
                 #text = ''
                 #print('A')
-                return
+                df2_html = ''
+                text = ''
         else:
                 #print('b')
                 text = ('Our records indicate you have either additional unreturned dosimeter(s), or an active quarterly dosimeter.  '
@@ -172,9 +173,10 @@ def send_email():
                         #print(message)
                         with smtplib.SMTP(smtp_host, smtp_port, timeout = 5) as server:
                                 server.sendmail(sender_email, 'rp-dosi@slac.stanford.edu', message.as_string())
-                                server.quit()
+                        return True
 
                 except Exception as e:
-                        return
+                        print("Receipt email failed: {}".format(e))
+                        return False
 
 #send_email()

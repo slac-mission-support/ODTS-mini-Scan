@@ -30,11 +30,14 @@ def send_email():
         days_history = config.get('General','days_history')
         line_break = '<p>&#x000D;</p>'
         df = history.exported_data()
+        if df is None:
+                df = pd.DataFrame()
         df.to_excel('history.xlsx')
 
         if df is None:
                 dfPart2 = None
                 text = ''
+                df_html = ''
         else:
                 text = ('The following table shows a history of the past 5 days on the Subject scanner:\n')
                 df_html = df.to_html(index=False, col_space='150px', justify='center', bold_rows=True, border=1)
@@ -68,11 +71,12 @@ def send_email():
         try:
                 with smtplib.SMTP(smtp_host, smtp_port, timeout = 5) as server:
                    server.sendmail(sender_email, 'rp-dosi@slac.stanford.edu', message.as_string())
-                   server.quit()
+                return True
 
         except Exception as e:
                 print(e)
                 print(type(e))
+                return False
 
 #if __name__ == '__send_email__':
 send_email()

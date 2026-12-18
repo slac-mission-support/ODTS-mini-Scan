@@ -52,7 +52,11 @@ def scanBarcode():
                   scanning = False
                   return barcode
                 else:
-                  barcode += keys[data.scancode] # add the new char to the barcode
+                  key = keys.get(data.scancode)
+                  if key is None:
+                    print("Ignoring unsupported scanner key: {}".format(data.scancode))
+                    continue
+                  barcode += key # add the new char to the barcode
         except AttributeError:
           print("error parsing stream")
           return 'SOMETHING WENT WRONG'
